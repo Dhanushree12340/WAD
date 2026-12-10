@@ -197,12 +197,11 @@ npm run preview
 
 Developed as a collaborative Web Application Development project.
 
+DODDI NAVADEEP REDDY
+NAYAB NEHAL HAQUE
+DHANUSHREE A R
+JYOTI PRADEEP NETRAKAR
+
 **GitHub Repository:**  
-[AutoCompare – WAD](https://github.com/DoddiNavadeepReddy/WAD)
+[AutoCompare – WAD](https://github.com/DoddiNavadeepReddy/WAD) 
 
----
-
-<p align="center">
-  <strong>AutoCompare</strong><br>
-  Compare Better. Choose Smarter.
-</p>
