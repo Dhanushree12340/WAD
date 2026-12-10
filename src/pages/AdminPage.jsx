@@ -122,28 +122,31 @@ export function AdminLoginPage() {
         <span className="admin-eyebrow">Owner-managed access</span>
         <h1 id="admin-login-title">Admin sign in</h1>
         <p>Sign in with an approved Supabase account to view anonymous vehicle interest.</p>
-        <form className="admin-login-form" onSubmit={handleSubmit}>
-          <label>
-            <span>Email address</span>
+        <form className="admin-login-form" aria-labelledby="admin-login-title" onSubmit={handleSubmit}>
+          <div className="admin-form-field">
+            <label htmlFor="admin-email">Email address <span className="admin-required">Required</span></label>
             <input
+              id="admin-email"
               type="email"
               name="email"
               autoComplete="username"
               autoCapitalize="none"
+              autoCorrect="off"
               spellCheck="false"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
             />
-          </label>
-          <label>
-            <span>Password</span>
-            <span className="admin-password-field">
+          </div>
+          <div className="admin-form-field">
+            <label htmlFor="admin-password">Password <span className="admin-required">Required</span></label>
+            <div className="admin-password-field">
               <input
                 id="admin-password"
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 autoComplete="current-password"
+                enterKeyHint="done"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
@@ -158,8 +161,8 @@ export function AdminLoginPage() {
               >
                 {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
               </button>
-            </span>
-          </label>
+            </div>
+          </div>
           {formError && <p className="admin-inline-error" role="alert">{formError}</p>}
           <button type="submit" className="button button--primary admin-login-submit" disabled={isSubmitting}>
             {isSubmitting ? 'Signing in…' : 'Sign in securely'}

@@ -90,13 +90,26 @@
   gap: 16px;
 }
 
-.admin-login-form label,
+.admin-login-form .admin-form-field,
 .admin-range-select {
   display: grid;
   gap: 7px;
   color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 700;
+}
+
+.admin-login-form label {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-required {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
 }
 
 .admin-login-form input,
