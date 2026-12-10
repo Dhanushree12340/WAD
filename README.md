@@ -1,59 +1,208 @@
-# AutoCompare
 
-A React + Vite vehicle comparison app with a Supabase-backed catalog, city-based on-road estimates, variant selection, spec scoring, and a responsive comparison table.
+# AutoCompare 
 
-The site opens in a pure-black dark theme. Use the sun/moon button in the header to switch to light mode; your choice is saved in this browser.
+### Compare Vehicles. Make Smarter Decisions.
 
-## Run locally
+AutoCompare is a responsive vehicle comparison web application built using React, Vite, and Supabase. It helps users compare vehicles based on their specifications, variants, pricing, and estimated on-road costs across different cities.
 
-```sh
+The platform provides a simple and interactive interface to explore vehicle information and make informed comparisons.
+
+---
+
+## ✨ Key Features
+
+- **Vehicle Comparison:** Compare two vehicles side by side using a structured comparison table.
+- **Multiple Vehicle Categories:** Explore and compare vehicles across supported categories.
+- **Variant Selection:** Select different variants to compare their specifications and pricing.
+- **Specification Scoring:** Evaluate vehicles using a specification-based scoring system.
+- **City-Based On-Road Estimates:** View estimated on-road costs using city-specific tax rates.
+- **Responsive Interface:** Access the application across different screen sizes.
+- **Theme Switching:** Automatically follows the operating system's theme preference, with an option to switch between light and dark modes.
+- **Fallback Catalog:** Displays bundled sample vehicle data when Supabase is unavailable or its schema has not been configured.
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React.js | Building the user interface |
+| Vite | Development server and build tool |
+| JavaScript | Application logic |
+| HTML5 | Page structure |
+| CSS3 | Styling and responsive design |
+| Supabase | Database and vehicle catalog |
+| PostgreSQL | Relational database |
+| Git & GitHub | Version control and collaboration |
+
+---
+
+## 🗄️ Database Architecture
+
+AutoCompare uses Supabase to store and retrieve vehicle information.
+
+The database includes four main tables:
+
+| Table | Purpose |
+|---|---|
+| `vehicles` | Stores vehicle details and specifications |
+| `brands` | Stores manufacturer information and logos |
+| `variants` | Stores vehicle variant information |
+| `city_tax_rates` | Stores city-specific tax rates |
+
+### Database Features
+
+- Supabase PostgreSQL integration.
+- Read-only Row Level Security (RLS) policies.
+- Public browser access restricted to `SELECT` operations.
+- Sample vehicle, variant, and city-rate records.
+- Related vehicle and brand information.
+
+The frontend retrieves vehicle records along with their associated brand and variant information.
+
+---
+
+## 🚀 Getting Started
+
+Follow these instructions to run AutoCompare locally.
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- npm
+- Git
+- A Supabase project
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/DoddiNavadeepReddy/WAD.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
+cd WAD
+```
+
+### 3. Install Dependencies
+
+```bash
 npm install
+```
+
+### 4. Configure Environment Variables
+
+Copy `.env.example` and create a `.env` file in the project root.
+
+Add your Supabase project credentials:
+
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_public_anon_key
+```
+
+**Important:** Never expose your Supabase service-role key in frontend code or Vite environment variables.
+
+### 5. Configure the Supabase Database
+
+1. Open your Supabase project.
+2. Navigate to the SQL Editor.
+3. Open `supabase_schema.sql` from the repository.
+4. Copy its contents into the SQL Editor.
+5. Execute the SQL script to create the required tables, policies, permissions, and sample data.
+
+### 6. Start the Development Server
+
+```bash
 npm run dev
 ```
 
-Copy `.env.example` to `.env` and fill in the project's Supabase URL and public anon key. The `.env` file is ignored by Git; never put a Supabase service-role key in a Vite environment variable or browser code.
+Open the local URL displayed in your terminal, usually:
 
-## Set up Supabase
+```text
+http://localhost:5173
+```
 
-1. Open the Supabase SQL Editor for the configured project.
-2. Paste and run [`supabase_schema.sql`](./supabase_schema.sql). It creates the public catalog tables, admin allowlist, daily aggregate analytics tables, secure analytics functions, RLS policies and grants, plus sample vehicle, variant, and city-rate data, including the Toyota Land Cruiser 300.
-3. Restart the Vite dev server if the environment file changed.
+---
 
-The customer frontend reads `vehicles` with the related `brands(name, logo_url)` and `variants(*)` records, and reads `city_tax_rates`. Vehicle rows include `gallery_image_urls` and `length_mm` for optional photo galleries and GST classification. Those names and columns match the SQL file. Public catalog access is read-only; anonymous interest is recorded only through a validated database function, with no direct table-write policy.
+## 🏗️ Project Architecture
 
-If Supabase is unreachable or the schema has not been applied, the app displays an explicit notice and uses its bundled sample catalog so the UI remains usable. If an existing database does not yet include the Toyota Land Cruiser 300, the app shows that vehicle as a clearly labeled local preview until the updated SQL is applied. The supplied Toyota photos are stored in `public/images/`. Sample specifications and prices are illustrative, not purchase quotations; verify them against current manufacturer/dealer information before relying on them.
+The application follows a React component-based architecture.
 
-## GST and road-tax estimates
+- **Frontend:** React components manage the user interface and comparison experience.
+- **Styling:** CSS provides responsive layouts and theme support.
+- **Database:** Supabase manages vehicle information, brands, variants, and city tax rates.
+- **Data Handling:** The application retrieves database records and provides bundled sample data as a fallback.
 
-The comparison and vehicle-detail pages show GST and road-tax estimates. The GST classification follows the post-22 September 2025 categories: qualifying small petrol/CNG cars (up to 1,200 cc and 4,000 mm) and diesel cars (up to 1,500 cc and 4,000 mm), plus two-wheelers up to 350 cc, use 18%; other listed combustion cars and two-wheelers use 40%; electric vehicles use 5%. The GST amount is reverse-calculated as the component already included in the ex-showroom price, so it is not added again to the on-road estimate. Classification needs vehicle length and engine capacity; if either is missing, the GST rate is shown as unavailable.
+---
 
-The `city_tax_rates` RTO and insurance percentages are **sample estimates**, applied uniformly to ex-showroom price for a simple comparison. Actual state motor-vehicle tax varies by state, vehicle class, fuel, price slab, and applicable fees; these figures are not a statutory tax quote. Confirm current charges with the relevant RTO/dealer before purchase. The GST categories are based on the [CBIC rate notification 09/2025](https://taxinformation.cbic.gov.in/content/pdf/tax_repository/gst/notifications/09-2025-CTR-eng.pdf) and the [56th GST Council press release](https://pib.gov.in/PressReleasePage.aspx?PRID=2165916); EV treatment is described in the [CBIC clarification](https://cbic-gst.gov.in/pdf/cir-179-08-2022-cgst.pdf).
+## 🖼️ Vehicle Images and Credits
 
-## Admin and analytics
+Vehicle photographs are bundled locally under:
 
-The customer site remains public and does not require customer accounts. The separate admin interface is available at `/admin/login` and uses Supabase email/password authentication; there is no public admin sign-up or shared password.
+```text
+public/images/
+```
 
-To authorize an owner-managed admin:
+These images are used in the sample catalog and supported Supabase vehicle records.
 
-1. Create the admin account in the Supabase Dashboard under **Authentication → Users**.
-2. In the SQL Editor, add that account's lowercase email to the allowlist:
+Image credits and reuse licenses are documented in:
 
-   ```sql
-   insert into public.admin_users (email)
-   values (lower('admin@example.com'))
-   on conflict (email) do nothing;
-   ```
+[`public/image-credits.html`](./public/image-credits.html)
 
-3. Sign in at `/admin/login`. Remove the row from `admin_users` to revoke dashboard access.
+The Yamaha R15 image is identified by model family only; its exact generation is not specified in the image source.
 
-Analytics are privacy-minimized daily aggregates. The site counts successful catalog-search matches, vehicle comparison selections, and vehicle detail views; it stores only event totals and matched vehicle slugs. It does not store raw search text, customer accounts, IP addresses, or per-person activity. The dashboard reports vehicle interest only—this site has no checkout or purchase records, so actual sales are not available. Analytics begin after the updated SQL schema has been applied.
+---
 
-## Vehicle photos
+## ⚠️ Important Notes
 
-Distinct vehicle photos are bundled under `public/images/` and used for both the sample catalog and known Supabase vehicle rows. The photo credits and reuse licenses are listed in [`public/image-credits.html`](./public/image-credits.html), also linked from the site footer. The Yamaha R15 photo is labeled only by model family in its source; its exact generation is not specified.
+- Vehicle specifications and sample prices are illustrative and should not be treated as official purchase quotations.
+- On-road estimates may vary depending on location, insurance, dealer charges, and applicable taxes.
+- Verify vehicle specifications and pricing with the manufacturer or authorized dealer before making a purchase decision.
+- If Supabase is unavailable or the database schema has not been configured, the application uses its bundled sample catalog.
+- The Toyota Land Cruiser 300 is included as a local preview when it is missing from an existing database. Applying the updated SQL schema adds the corresponding sample data.
 
-## Build
+---
 
-```sh
+## 📦 Production Build
+
+To generate an optimized production build:
+
+```bash
 npm run build
 ```
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+---
+
+## 🔮 Future Enhancements
+
+- Expand the vehicle database.
+- Introduce advanced vehicle filtering and sorting.
+- Add more detailed ownership and maintenance cost comparisons.
+- Improve vehicle recommendation capabilities.
+- Integrate regularly updated vehicle specifications and pricing.
+
+---
+
+## 👥 Contributors
+
+Developed as a collaborative Web Application Development project.
+
+**GitHub Repository:**  
+[AutoCompare – WAD](https://github.com/DoddiNavadeepReddy/WAD)
+
+---
+
+<p align="center">
+  <strong>AutoCompare</strong><br>
+  Compare Better. Choose Smarter.
+</p>
