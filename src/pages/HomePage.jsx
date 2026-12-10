@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, Check, ChevronDown, CircleHelp, Fuel, Search, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAutoCompare } from '../context/AutoCompareContext.jsx'
 import { VehicleCard } from '../components/VehicleCard.jsx'
+import { recordVehicleActivity } from '../lib/analytics.js'
 
 const POPULAR_PAIRS = [
   { slugs: ['tata-nexon', 'hyundai-creta'], type: 'SUV showdown' },
@@ -69,6 +70,7 @@ export function HomePage({ isLoading }) {
   const [bodyType, setBodyType] = useState('')
   const [budget, setBudget] = useState('')
   const selectedType = searchParams.get('type') || 'all'
+  const lastTrackedSearch = useRef('')
   const carCount = vehicles.filter((vehicle) => vehicle.vehicle_type === 'car').length
   const bikeCount = vehicles.filter((vehicle) => vehicle.vehicle_type === 'bike').length
 
@@ -84,6 +86,27 @@ export function HomePage({ isLoading }) {
       || (budget === 'over15' && startPrice > 1500000)
     return matchesType && matchesQuery && matchesBody && matchesFuel && matchesBudget
   }), [vehicles, selectedType, search, bodyType, fuel, budget])
+  const searchSignature = search.trim().toLowerCase()
+  const matchedVehicleSlugs = useMemo(
+    () => filteredVehicles.map((vehicle) => vehicle.slug),
+    [filteredVehicles],
+  )
+
+  useEffect(() => {
+    if (!searchSignature || !matchedVehicleSlugs.length) {
+      lastTrackedSearch.current = ''
+      return undefined
+    }
+
+    const signature = `${searchSignature}|${matchedVehicleSlugs.join(',')}`
+    const timeout = window.setTimeout(() => {
+      if (lastTrackedSearch.current === signature) return
+      lastTrackedSearch.current = signature
+      void recordVehicleActivity('search', matchedVehicleSlugs)
+    }, 650)
+
+    return () => window.clearTimeout(timeout)
+  }, [searchSignature, matchedVehicleSlugs])
 
   const getPair = (slugs) => slugs.map((slug) => vehicles.find((vehicle) => vehicle.slug === slug)).filter(Boolean)
 
@@ -238,6 +261,9 @@ export function HomePage({ isLoading }) {
               <kbd>/</kbd>
             </label>
           </div>
+          <p className="catalog-search-privacy">
+            Search analytics count matching vehicle models only. Typed terms, accounts, and IP addresses are not stored.
+          </p>
           <div className="filter-row">
             <span className="filter-row__title"><Fuel size={15} aria-hidden="true" /> Refine</span>
             <label className="filter-select">

@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --heading-font: "Space Grotesk Variable", "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
   font-synthesis: none;
@@ -19,14 +20,17 @@
   --surface-alt: #f1f5f9;
   --surface-glass: rgb(255 255 255 / 94%);
   --page: #f8fafc;
-  --blue: #2563eb;
-  --blue-text: #2563eb;
-  --blue-fill: #2563eb;
-  --blue-dark: #1d4ed8;
-  --blue-soft: #eff6ff;
-  --blue-border: #bfdbfe;
-  --focus-ring: #93c5fd;
-  --orange: #f97316;
+  --blue: #00749f;
+  --blue-text: #00749f;
+  --blue-fill: #ff0066;
+  --blue-dark: #e6005c;
+  --blue-soft: #fff0f6;
+  --blue-border: #ffb3cf;
+  --focus-ring: #00749f;
+  --accent-pink: #ff0066;
+  --accent-cyan: #66ccff;
+  --button-foreground: #0f172a;
+  --orange: #cc0052;
   --green: #15803d;
   --green-soft: #f0fdf4;
   --green-border: #bbf7d0;
@@ -34,7 +38,7 @@
   --warning-soft: #fff7ed;
   --warning-border: #fed7aa;
   --warning-line: #ffedd5;
-  --hero-glow: rgb(219 234 254 / 65%);
+  --hero-glow: rgb(102 204 255 / 28%);
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 4%), 0 5px 16px rgb(15 23 42 / 3%);
   --shadow-card: 0 2px 6px rgb(15 23 42 / 4%), 0 14px 28px rgb(15 23 42 / 3%);
   color-scheme: light dark;
@@ -61,13 +65,17 @@
     --surface-alt: #202e40;
     --surface-glass: rgb(15 23 42 / 94%);
     --page: #0b1220;
-    --blue: #60a5fa;
-    --blue-text: #93c5fd;
-    --blue-fill: #2563eb;
-    --blue-soft: #172b45;
-    --blue-border: #315377;
-    --focus-ring: #93c5fd;
-    --orange: #fb923c;
+    --blue: #66ccff;
+    --blue-text: #66ccff;
+    --blue-fill: #ff0066;
+    --blue-dark: #e6005c;
+    --blue-soft: #30202b;
+    --blue-border: #74314a;
+    --focus-ring: #66ccff;
+    --accent-pink: #ff0066;
+    --accent-cyan: #66ccff;
+    --button-foreground: #0b1220;
+    --orange: #66ccff;
     --green: #4ade80;
     --green-soft: #153225;
     --green-border: #28513d;
@@ -75,7 +83,7 @@
     --warning-soft: #3c2a1c;
     --warning-border: #80502c;
     --warning-line: #704623;
-    --hero-glow: rgb(30 58 138 / 28%);
+    --hero-glow: rgb(102 204 255 / 15%);
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%), 0 5px 16px rgb(0 0 0 / 20%);
     --shadow-card: 0 2px 6px rgb(0 0 0 / 28%), 0 14px 28px rgb(0 0 0 / 22%);
   }
@@ -93,13 +101,17 @@
   --surface-alt: #202e40;
   --surface-glass: rgb(15 23 42 / 94%);
   --page: #0b1220;
-  --blue: #60a5fa;
-  --blue-text: #93c5fd;
-  --blue-fill: #2563eb;
-  --blue-soft: #172b45;
-  --blue-border: #315377;
-  --focus-ring: #93c5fd;
-  --orange: #fb923c;
+  --blue: #66ccff;
+  --blue-text: #66ccff;
+  --blue-fill: #ff0066;
+  --blue-dark: #e6005c;
+  --blue-soft: #30202b;
+  --blue-border: #74314a;
+  --focus-ring: #66ccff;
+  --accent-pink: #ff0066;
+  --accent-cyan: #66ccff;
+  --button-foreground: #0b1220;
+  --orange: #66ccff;
   --green: #4ade80;
   --green-soft: #153225;
   --green-border: #28513d;
@@ -107,7 +119,7 @@
   --warning-soft: #3c2a1c;
   --warning-border: #80502c;
   --warning-line: #704623;
-  --hero-glow: rgb(30 58 138 / 28%);
+  --hero-glow: rgb(102 204 255 / 15%);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%), 0 5px 16px rgb(0 0 0 / 20%);
   --shadow-card: 0 2px 6px rgb(0 0 0 / 28%), 0 14px 28px rgb(0 0 0 / 22%);
 }
@@ -133,6 +145,12 @@ body {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--heading-font);
 }
 
 button,
@@ -167,7 +185,7 @@ summary:focus-visible,
 }
 
 ::selection {
-  color: #fff;
+  color: var(--button-foreground);
   background: var(--blue-fill);
 }
 
@@ -202,6 +220,7 @@ summary:focus-visible,
   flex: 0 0 auto;
   align-items: center;
   gap: 10px;
+  font-family: var(--heading-font);
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.65px;
@@ -219,7 +238,7 @@ summary:focus-visible,
   border-radius: 11px;
   color: white;
   background: var(--blue-fill);
-  box-shadow: 0 5px 12px rgb(37 99 235 / 20%);
+  box-shadow: 0 5px 12px rgb(255 0 102 / 20%);
 }
 
 .primary-nav {
@@ -270,7 +289,7 @@ summary:focus-visible,
   padding-inline: 5px;
   place-items: center;
   border-radius: 20px;
-  color: white;
+  color: var(--button-foreground);
   background: var(--blue-fill);
   font-size: 10px;
   font-weight: 800;
@@ -374,7 +393,7 @@ summary:focus-visible,
   right: -120px;
   width: 430px;
   height: 430px;
-  border: 1px solid rgb(37 99 235 / 7%);
+  border: 1px solid rgb(102 204 255 / 25%);
   border-radius: 50%;
   content: "";
 }
@@ -529,7 +548,7 @@ summary:focus-visible,
 .hero-picker__control:focus-within,
 .select-control:focus-within {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 9%);
+  box-shadow: 0 0 0 3px rgb(102 204 255 / 18%);
 }
 
 .hero-picker select,
@@ -599,14 +618,14 @@ summary:focus-visible,
 }
 
 .button--primary {
-  color: #fff;
+  color: var(--button-foreground);
   background: var(--blue-fill);
-  box-shadow: 0 5px 12px rgb(37 99 235 / 15%);
+  box-shadow: 0 5px 12px rgb(255 0 102 / 15%);
 }
 
 .button--primary:hover:not(:disabled) {
   background: var(--blue-dark);
-  box-shadow: 0 7px 16px rgb(37 99 235 / 20%);
+  box-shadow: 0 7px 16px rgb(255 0 102 / 20%);
 }
 
 .button--secondary {
@@ -880,6 +899,16 @@ summary:focus-visible,
   color: var(--soft-muted);
   background: var(--surface);
   font-size: 10px;
+}
+
+.catalog-search-privacy {
+  margin: 0;
+  padding: 7px 14px;
+  border-inline: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .filter-row {
@@ -1188,8 +1217,8 @@ summary:focus-visible,
   place-items: center;
   color: var(--soft-muted);
   background:
-    radial-gradient(circle at 50% 70%, rgb(37 99 235 / 10%), transparent 48%),
-    linear-gradient(135deg, #eaf1fa, #f8fafc);
+    radial-gradient(circle at 50% 70%, rgb(102 204 255 / 20%), transparent 48%),
+    linear-gradient(135deg, var(--surface-alt), var(--page));
 }
 
 .vehicle-image-fallback svg {
@@ -1556,7 +1585,7 @@ summary:focus-visible,
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  background: linear-gradient(90deg, var(--accent-pink), var(--accent-cyan));
 }
 
 .score-breakdown {
@@ -1762,7 +1791,7 @@ summary:focus-visible,
 }
 
 .toggle-control input:focus-visible + .toggle-control__visual {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -1982,7 +2011,7 @@ summary:focus-visible,
 }
 
 .vehicle-detail-gallery__thumbnail:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -2151,7 +2180,7 @@ summary:focus-visible,
 
 .variant-card--selected {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 2px rgb(37 99 235 / 8%);
+  box-shadow: 0 0 0 2px rgb(102 204 255 / 18%);
 }
 
 .variant-card__name {
@@ -2251,6 +2280,18 @@ summary:focus-visible,
 
 .site-footer__note {
   color: var(--soft-muted);
+}
+
+.site-footer__admin-link {
+  flex: 0 0 auto;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.site-footer__privacy-note {
+  color: var(--muted);
+  font-size: 9px;
 }
 
 .compare-tray {
@@ -2897,6 +2938,9 @@ summary:focus-visible,
 
   .site-footer__inner {
     min-height: 69px;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-block: 10px;
   }
 
   .site-footer__inner p {
@@ -2907,6 +2951,11 @@ summary:focus-visible,
     max-width: 145px;
     text-align: right;
     font-size: 9px;
+  }
+
+  .site-footer__privacy-note {
+    flex-basis: 100%;
+    text-align: center;
   }
 
   .compare-tray__inner {

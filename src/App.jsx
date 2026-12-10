@@ -9,6 +9,8 @@ import { DEMO_CITY_TAX_RATES, DEMO_VEHICLES } from './data/demoVehicles.js'
 const HomePage = lazy(() => import('./pages/HomePage.jsx').then((module) => ({ default: module.HomePage })))
 const ComparePage = lazy(() => import('./pages/ComparePage.jsx').then((module) => ({ default: module.ComparePage })))
 const VehiclePage = lazy(() => import('./pages/VehiclePage.jsx').then((module) => ({ default: module.VehiclePage })))
+const AdminLoginPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminLoginPage })))
+const AdminDashboardPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminDashboardPage })))
 
 function readStoredValue(key, fallback) {
   try {
@@ -80,6 +82,8 @@ function ScrollToTop() {
 }
 
 function App() {
+  const location = useLocation()
+  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/')
   const [vehicles, setVehicles] = useState([])
   const [cityRates, setCityRates] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -261,42 +265,62 @@ function App() {
 
   return (
     <AutoCompareContext.Provider value={contextValue}>
-      <div className="app-shell">
-        <ScrollToTop />
-        <SiteHeader />
-        {loadWarning && (
-          <div className="data-notice" role="status">
-            <AlertCircle size={17} aria-hidden="true" />
-            <span>{loadWarning}</span>
-            <span className="data-notice__hint">Demo estimates are for comparison only.</span>
-          </div>
-        )}
-        <Suspense fallback={(
-          <main className="page-container page-main">
-            <p className="visually-hidden" role="status">Loading page</p>
-            <div className="comparison-loading" aria-busy="true" inert aria-hidden="true"><div /><div /></div>
-          </main>
-        )}>
-          <Routes>
-            <Route path="/" element={<HomePage isLoading={isLoading} />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/vehicle/:slug" element={<VehiclePage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-        <footer className="site-footer">
-          <div className="page-container site-footer__inner">
-            <Link to="/" className="brand-lockup brand-lockup--footer">
-              <span className="brand-mark"><CarFront size={19} aria-hidden="true" /></span>
-              <span>Auto<span>Compare</span></span>
-            </Link>
-            <p>Clear comparisons for confident decisions.</p>
-            <span className="site-footer__note">Prices are estimates, not dealer quotations.</span>
-            <a className="site-footer__note" href="/image-credits.html">Image credits</a>
-          </div>
-        </footer>
-        <CompareTray />
-      </div>
+      {isAdminRoute ? (
+        <div className="admin-route-shell">
+          <ScrollToTop />
+          <Suspense fallback={(
+            <main className="admin-route-loading">
+              <p className="visually-hidden" role="status">Loading admin page</p>
+              <div className="comparison-loading" aria-busy="true" inert aria-hidden="true"><div /><div /></div>
+            </main>
+          )}>
+            <Routes>
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+            </Routes>
+          </Suspense>
+        </div>
+      ) : (
+        <div className="app-shell">
+          <ScrollToTop />
+          <SiteHeader />
+          {loadWarning && (
+            <div className="data-notice" role="status">
+              <AlertCircle size={17} aria-hidden="true" />
+              <span>{loadWarning}</span>
+              <span className="data-notice__hint">Demo estimates are for comparison only.</span>
+            </div>
+          )}
+          <Suspense fallback={(
+            <main className="page-container page-main">
+              <p className="visually-hidden" role="status">Loading page</p>
+              <div className="comparison-loading" aria-busy="true" inert aria-hidden="true"><div /><div /></div>
+            </main>
+          )}>
+            <Routes>
+              <Route path="/" element={<HomePage isLoading={isLoading} />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/vehicle/:slug" element={<VehiclePage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+          <footer className="site-footer">
+            <div className="page-container site-footer__inner">
+              <Link to="/" className="brand-lockup brand-lockup--footer">
+                <span className="brand-mark"><CarFront size={19} aria-hidden="true" /></span>
+                <span>Auto<span>Compare</span></span>
+              </Link>
+              <p>Clear comparisons for confident decisions.</p>
+              <span className="site-footer__note">Prices are estimates, not dealer quotations.</span>
+              <a className="site-footer__note" href="/image-credits.html">Image credits</a>
+              <span className="site-footer__privacy-note">Anonymous daily interest only; no individual activity is tracked.</span>
+              <Link className="site-footer__admin-link" to="/admin/login">Admin sign in</Link>
+            </div>
+          </footer>
+          <CompareTray />
+        </div>
+      )}
     </AutoCompareContext.Provider>
   )
 }

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowRight, BadgeCheck, Check, ChevronDown, CircleHelp, Info, Plus, Scale, ShieldCheck, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAutoCompare } from '../context/AutoCompareContext.jsx'
 import { calculateEmi, calculateOnRoadPrice, formatLakh, formatRupees, getComparisonScores, getStandoutReasons } from '../utils/calculations.js'
 import { VehicleImage } from '../components/VehicleImage.jsx'
+import { recordVehicleActivity } from '../lib/analytics.js'
 
 const SPEC_SECTIONS = [
   {
@@ -194,10 +195,14 @@ export function ComparePage() {
   const [highlightWinners, setHighlightWinners] = useState(true)
   const [emiEnabled, setEmiEnabled] = useState(false)
   const [thirdSlotOpen, setThirdSlotOpen] = useState(false)
+  const lastTrackedComparison = useRef('')
 
-  const comparedVehicles = selectedVehicleIds
-    .map((id) => vehicles.find((vehicle) => vehicle.id === id))
-    .filter(Boolean)
+  const comparedVehicles = useMemo(
+    () => selectedVehicleIds
+      .map((id) => vehicles.find((vehicle) => vehicle.id === id))
+      .filter(Boolean),
+    [selectedVehicleIds, vehicles],
+  )
 
   const variants = comparedVehicles.map((vehicle) => (
     vehicle.variants.find((variant) => variant.id === selectedVariants[vehicle.id]) || vehicle.variants[0] || null
@@ -211,6 +216,19 @@ export function ComparePage() {
     } else {
       document.title = 'Compare vehicles | AutoCompare'
     }
+  }, [comparedVehicles])
+
+  useEffect(() => {
+    const slugs = comparedVehicles.map((vehicle) => vehicle.slug)
+    if (slugs.length < 2) {
+      lastTrackedComparison.current = ''
+      return
+    }
+
+    const signature = [...slugs].sort().join('|')
+    if (lastTrackedComparison.current === signature) return
+    lastTrackedComparison.current = signature
+    void recordVehicleActivity('compare', slugs)
   }, [comparedVehicles])
 
   function updateVariant(vehicleId, variantId) {

@@ -53,10 +53,200 @@ create table if not exists public.city_tax_rates (
   insurance_percentage numeric(5, 2) not null check (insurance_percentage >= 0)
 );
 
+create table if not exists public.admin_users (
+  email text primary key check (email = lower(email) and length(email) between 3 and 254),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.vehicle_interest_daily (
+  event_date date not null,
+  vehicle_slug text not null references public.vehicles(slug) on delete cascade,
+  event_type text not null check (event_type in ('search', 'compare', 'vehicle_view')),
+  event_count bigint not null default 0 check (event_count >= 0),
+  primary key (event_date, vehicle_slug, event_type)
+);
+
+create table if not exists public.site_activity_daily (
+  event_date date not null,
+  event_type text not null check (event_type in ('search', 'compare', 'vehicle_view')),
+  event_count bigint not null default 0 check (event_count >= 0),
+  primary key (event_date, event_type)
+);
+
+create index if not exists vehicle_interest_daily_date_idx
+  on public.vehicle_interest_daily (event_date desc);
+create index if not exists site_activity_daily_date_idx
+  on public.site_activity_daily (event_date desc);
+
 alter table public.brands enable row level security;
 alter table public.vehicles enable row level security;
 alter table public.variants enable row level security;
 alter table public.city_tax_rates enable row level security;
+alter table public.admin_users enable row level security;
+alter table public.vehicle_interest_daily enable row level security;
+alter table public.site_activity_daily enable row level security;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.admin_users admin
+    where admin.email = lower(coalesce(auth.jwt()->>'email', ''))
+  );
+$function$;
+
+create or replace function public.record_vehicle_activity(p_event_type text, p_vehicle_slugs text[])
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  normalized_slugs text[];
+begin
+  if p_event_type is null or p_event_type not in ('search', 'compare', 'vehicle_view') then
+    raise exception 'Unsupported activity type.' using errcode = '22023';
+  end if;
+
+  if p_vehicle_slugs is null then
+    raise exception 'Vehicle slugs are required.' using errcode = '22023';
+  end if;
+
+  select array_agg(distinct input.slug order by input.slug)
+  into normalized_slugs
+  from unnest(p_vehicle_slugs) as input(slug)
+  where input.slug is not null
+    and length(btrim(input.slug)) between 1 and 80;
+
+  if coalesce(cardinality(normalized_slugs), 0) <> cardinality(p_vehicle_slugs) then
+    raise exception 'Vehicle slugs must be unique, non-empty values.' using errcode = '22023';
+  end if;
+
+  if cardinality(normalized_slugs) < 1
+    or (p_event_type = 'search' and cardinality(normalized_slugs) > 50)
+    or (p_event_type = 'compare' and (cardinality(normalized_slugs) < 2 or cardinality(normalized_slugs) > 3))
+    or (p_event_type = 'vehicle_view' and cardinality(normalized_slugs) <> 1) then
+    raise exception 'The number of vehicles does not match the activity type.' using errcode = '22023';
+  end if;
+
+  if not exists (
+    select 1
+    from public.vehicles vehicle
+    where vehicle.slug = any(normalized_slugs)
+  ) then
+    raise exception 'At least one vehicle must exist in the catalog.' using errcode = '22023';
+  end if;
+
+  insert into public.site_activity_daily (event_date, event_type, event_count)
+  values ((now() at time zone 'UTC')::date, p_event_type, 1)
+  on conflict (event_date, event_type)
+  do update set event_count = public.site_activity_daily.event_count + 1;
+
+  insert into public.vehicle_interest_daily (event_date, vehicle_slug, event_type, event_count)
+  select (now() at time zone 'UTC')::date, requested.slug, p_event_type, 1
+  from unnest(normalized_slugs) as requested(slug)
+  join public.vehicles vehicle on vehicle.slug = requested.slug
+  where true
+  on conflict (event_date, vehicle_slug, event_type)
+  do update set event_count = public.vehicle_interest_daily.event_count + 1;
+end;
+$function$;
+
+create or replace function public.get_admin_analytics(p_since date)
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+as $function$
+declare
+  summary jsonb;
+begin
+  if p_since is null or not public.is_admin() then
+    raise exception 'Admin access is required.' using errcode = '42501';
+  end if;
+
+  select jsonb_build_object(
+    'searches', coalesce((
+      select sum(activity.event_count)
+      from public.site_activity_daily activity
+      where activity.event_date >= p_since and activity.event_type = 'search'
+    ), 0),
+    'comparisons', coalesce((
+      select sum(activity.event_count)
+      from public.site_activity_daily activity
+      where activity.event_date >= p_since and activity.event_type = 'compare'
+    ), 0),
+    'vehicle_views', coalesce((
+      select sum(activity.event_count)
+      from public.site_activity_daily activity
+      where activity.event_date >= p_since and activity.event_type = 'vehicle_view'
+    ), 0),
+    'by_vehicle', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'slug', stats.slug,
+          'name', stats.name,
+          'brand_name', stats.brand_name,
+          'vehicle_type', stats.vehicle_type,
+          'searches', stats.searches,
+          'comparisons', stats.comparisons,
+          'views', stats.views,
+          'total_interest', stats.total_interest
+        )
+        order by stats.total_interest desc, stats.name
+      )
+      from (
+        select
+          vehicle.slug,
+          vehicle.name,
+          brand.name as brand_name,
+          vehicle.vehicle_type,
+          coalesce(sum(daily.event_count) filter (where daily.event_type = 'search'), 0) as searches,
+          coalesce(sum(daily.event_count) filter (where daily.event_type = 'compare'), 0) as comparisons,
+          coalesce(sum(daily.event_count) filter (where daily.event_type = 'vehicle_view'), 0) as views,
+          sum(daily.event_count) as total_interest
+        from public.vehicle_interest_daily daily
+        join public.vehicles vehicle on vehicle.slug = daily.vehicle_slug
+        join public.brands brand on brand.id = vehicle.brand_id
+        where daily.event_date >= p_since
+        group by vehicle.slug, vehicle.name, brand.name, vehicle.vehicle_type
+      ) stats
+    ), '[]'::jsonb),
+    'daily_activity', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'date', totals.event_date,
+          'searches', totals.searches,
+          'comparisons', totals.comparisons,
+          'views', totals.views,
+          'total', totals.total
+        )
+        order by totals.event_date
+      )
+      from (
+        select
+          daily.event_date,
+          coalesce(sum(daily.event_count) filter (where daily.event_type = 'search'), 0) as searches,
+          coalesce(sum(daily.event_count) filter (where daily.event_type = 'compare'), 0) as comparisons,
+          coalesce(sum(daily.event_count) filter (where daily.event_type = 'vehicle_view'), 0) as views,
+          sum(daily.event_count) as total
+        from public.site_activity_daily daily
+        where daily.event_date >= p_since
+        group by daily.event_date
+      ) totals
+    ), '[]'::jsonb)
+  )
+  into summary;
+
+  return summary;
+end;
+$function$;
 
 drop policy if exists "Public can read brands" on public.brands;
 create policy "Public can read brands"
@@ -74,8 +264,31 @@ drop policy if exists "Public can read city tax rates" on public.city_tax_rates;
 create policy "Public can read city tax rates"
   on public.city_tax_rates for select to anon, authenticated using (true);
 
-revoke all on public.brands, public.vehicles, public.variants, public.city_tax_rates from public, anon, authenticated;
+drop policy if exists "Admins can read own membership" on public.admin_users;
+create policy "Admins can read own membership"
+  on public.admin_users for select to authenticated
+  using (email = lower(coalesce(auth.jwt()->>'email', '')));
+
+drop policy if exists "Admins can read daily vehicle interest" on public.vehicle_interest_daily;
+create policy "Admins can read daily vehicle interest"
+  on public.vehicle_interest_daily for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "Admins can read daily site activity" on public.site_activity_daily;
+create policy "Admins can read daily site activity"
+  on public.site_activity_daily for select to authenticated
+  using (public.is_admin());
+
+revoke all on public.brands, public.vehicles, public.variants, public.city_tax_rates,
+  public.admin_users, public.vehicle_interest_daily, public.site_activity_daily from public, anon, authenticated;
 grant select on public.brands, public.vehicles, public.variants, public.city_tax_rates to anon, authenticated;
+grant select on public.admin_users, public.vehicle_interest_daily, public.site_activity_daily to authenticated;
+revoke all on function public.is_admin() from public, anon, authenticated;
+revoke all on function public.record_vehicle_activity(text, text[]) from public, anon, authenticated;
+revoke all on function public.get_admin_analytics(date) from public, anon, authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.record_vehicle_activity(text, text[]) to anon, authenticated;
+grant execute on function public.get_admin_analytics(date) to authenticated;
 
 insert into public.brands (name, logo_url, vehicle_type)
 values

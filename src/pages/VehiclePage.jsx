@@ -1,13 +1,15 @@
 import { ArrowLeft, ArrowRight, Check, Fuel, ShieldCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAutoCompare } from '../context/AutoCompareContext.jsx'
 import { calculateOnRoadPrice, formatLakh } from '../utils/calculations.js'
 import { VehicleImage } from '../components/VehicleImage.jsx'
+import { recordVehicleActivity } from '../lib/analytics.js'
 
 export function VehiclePage() {
   const { slug } = useParams()
   const [selectedGalleryImage, setSelectedGalleryImage] = useState(null)
+  const lastTrackedVehicle = useRef('')
   const {
     vehicles,
     cityRate,
@@ -29,6 +31,13 @@ export function VehiclePage() {
   useEffect(() => {
     if (isLoading) return
     document.title = vehicle ? `${vehicle.name} | AutoCompare` : 'Vehicle not found | AutoCompare'
+  }, [isLoading, vehicle])
+
+  useEffect(() => {
+    if (isLoading || !vehicle) return
+    if (lastTrackedVehicle.current === vehicle.slug) return
+    lastTrackedVehicle.current = vehicle.slug
+    void recordVehicleActivity('vehicle_view', [vehicle.slug])
   }, [isLoading, vehicle])
 
   if (isLoading) {
