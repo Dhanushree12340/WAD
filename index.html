@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      let colorSchemePreference = null;
+      try {
+        colorSchemePreference = localStorage.getItem('color-scheme');
+      } catch (error) {
+        console.warn('Could not read the saved color scheme.', error);
+      }
+      if (colorSchemePreference !== 'light' && colorSchemePreference !== 'dark') {
+        colorSchemePreference = null;
+      }
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (colorSchemePreference) {
+        colorSchemeMeta.content = colorSchemePreference;
+        document.documentElement.dataset.theme = colorSchemePreference;
+      }
+      const initialScheme = colorSchemePreference || (
+        window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      );
+      document.querySelector('meta[name="theme-color"]').content =
+        initialScheme === 'dark' ? '#0b1220' : '#f8fafc';
+    </script>
+    <meta name="description" content="Compare cars and bikes, variants, prices, and specifications in one clear view." />
+    <title>AutoCompare — Find the right ride</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
