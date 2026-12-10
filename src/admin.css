@@ -19,9 +19,7 @@
   display: flex;
   min-height: 100vh;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 16% 8%, var(--hero-glow), transparent 34%),
-    var(--page);
+  background: var(--page);
 }
 
 .admin-auth-header {

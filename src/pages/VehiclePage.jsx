@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Check, Fuel, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAutoCompare } from '../context/AutoCompareContext.jsx'
-import { calculateOnRoadPrice, formatLakh } from '../utils/calculations.js'
+import { calculateOnRoadPrice, calculateTaxBreakdown, formatLakh } from '../utils/calculations.js'
 import { VehicleImage } from '../components/VehicleImage.jsx'
 import { recordVehicleActivity } from '../lib/analytics.js'
 
@@ -151,6 +151,7 @@ export function VehiclePage() {
                 <th scope="col">Power</th>
                 <th scope="col">Real-world mileage</th>
                 <th scope="col">Ex-showroom</th>
+                <th scope="col">GST / RTO estimate</th>
                 <th scope="col">On-road estimate</th>
                 <th scope="col"><span className="visually-hidden">Compare action</span></th>
               </tr>
@@ -158,6 +159,7 @@ export function VehiclePage() {
             <tbody>
               {vehicle.variants.map((variant) => {
                 const onRoadPrice = calculateOnRoadPrice(variant.ex_showroom_price, cityRate)
+                const taxes = calculateTaxBreakdown(vehicle, variant, cityRate)
                 const isVariantSelected = selectedVariants[vehicle.id] === variant.id && isSelected
                 const isTrayFull = selectedVehicleIds.length >= 3 && !isSelected
                 return (
@@ -170,6 +172,10 @@ export function VehiclePage() {
                     <td>{variant.max_power_bhp ? `${variant.max_power_bhp} bhp` : '—'}</td>
                     <td>{variant.real_world_mileage ? `${variant.real_world_mileage} km/l` : '—'}</td>
                     <td>{formatLakh(variant.ex_showroom_price)}</td>
+                    <td className="variant-table__taxes">
+                      <span>GST {taxes?.gstRatePercentage ?? '—'}% · {formatLakh(taxes?.gstIncludedAmount)}</span>
+                      <span>RTO {taxes?.rtoRatePercentage ?? '—'}% · {formatLakh(taxes?.roadTaxAmount)}</span>
+                    </td>
                     <td className="variant-table__onroad">{formatLakh(onRoadPrice)}</td>
                     <td>
                       <button

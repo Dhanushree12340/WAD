@@ -18,7 +18,6 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="page-container site-header__inner">
         <Link to="/" className="brand-lockup" aria-label="AutoCompare home">
-          <span className="brand-mark"><CarFront size={20} aria-hidden="true" /></span>
           <span>Auto<span>Compare</span></span>
         </Link>
         <nav className="primary-nav" aria-label="Primary">

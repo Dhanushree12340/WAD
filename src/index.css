@@ -38,7 +38,6 @@
   --warning-soft: #fff7ed;
   --warning-border: #fed7aa;
   --warning-line: #ffedd5;
-  --hero-glow: rgb(102 204 255 / 28%);
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 4%), 0 5px 16px rgb(15 23 42 / 3%);
   --shadow-card: 0 2px 6px rgb(15 23 42 / 4%), 0 14px 28px rgb(15 23 42 / 3%);
   color-scheme: light dark;
@@ -56,34 +55,33 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ink: #f1f5f9;
-    --ink-secondary: #cbd5e1;
-    --muted: #a8b4c7;
-    --soft-muted: #8795aa;
-    --line: #334155;
-    --surface: #172334;
-    --surface-alt: #202e40;
-    --surface-glass: rgb(15 23 42 / 94%);
-    --page: #0b1220;
+    --ink: #f5f5f5;
+    --ink-secondary: #d4d4d4;
+    --muted: #a3a3a3;
+    --soft-muted: #737373;
+    --line: #292929;
+    --surface: #080808;
+    --surface-alt: #111111;
+    --surface-glass: rgb(0 0 0 / 94%);
+    --page: #000000;
     --blue: #66ccff;
     --blue-text: #66ccff;
     --blue-fill: #ff0066;
     --blue-dark: #e6005c;
-    --blue-soft: #30202b;
-    --blue-border: #74314a;
+    --blue-soft: #1f1016;
+    --blue-border: #70304a;
     --focus-ring: #66ccff;
     --accent-pink: #ff0066;
     --accent-cyan: #66ccff;
-    --button-foreground: #0b1220;
+    --button-foreground: #000000;
     --orange: #66ccff;
     --green: #4ade80;
     --green-soft: #153225;
     --green-border: #28513d;
     --warning-text: #fdba74;
-    --warning-soft: #3c2a1c;
-    --warning-border: #80502c;
+    --warning-soft: #24170d;
+    --warning-border: #704623;
     --warning-line: #704623;
-    --hero-glow: rgb(102 204 255 / 15%);
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%), 0 5px 16px rgb(0 0 0 / 20%);
     --shadow-card: 0 2px 6px rgb(0 0 0 / 28%), 0 14px 28px rgb(0 0 0 / 22%);
   }
@@ -92,34 +90,33 @@
 :root[data-theme="dark"],
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --ink: #f1f5f9;
-  --ink-secondary: #cbd5e1;
-  --muted: #a8b4c7;
-  --soft-muted: #8795aa;
-  --line: #334155;
-  --surface: #172334;
-  --surface-alt: #202e40;
-  --surface-glass: rgb(15 23 42 / 94%);
-  --page: #0b1220;
+  --ink: #f5f5f5;
+  --ink-secondary: #d4d4d4;
+  --muted: #a3a3a3;
+  --soft-muted: #737373;
+  --line: #292929;
+  --surface: #080808;
+  --surface-alt: #111111;
+  --surface-glass: rgb(0 0 0 / 94%);
+  --page: #000000;
   --blue: #66ccff;
   --blue-text: #66ccff;
   --blue-fill: #ff0066;
   --blue-dark: #e6005c;
-  --blue-soft: #30202b;
-  --blue-border: #74314a;
+  --blue-soft: #1f1016;
+  --blue-border: #70304a;
   --focus-ring: #66ccff;
   --accent-pink: #ff0066;
   --accent-cyan: #66ccff;
-  --button-foreground: #0b1220;
+  --button-foreground: #000000;
   --orange: #66ccff;
   --green: #4ade80;
   --green-soft: #153225;
   --green-border: #28513d;
   --warning-text: #fdba74;
-  --warning-soft: #3c2a1c;
-  --warning-border: #80502c;
+  --warning-soft: #24170d;
+  --warning-border: #704623;
   --warning-line: #704623;
-  --hero-glow: rgb(102 204 255 / 15%);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%), 0 5px 16px rgb(0 0 0 / 20%);
   --shadow-card: 0 2px 6px rgb(0 0 0 / 28%), 0 14px 28px rgb(0 0 0 / 22%);
 }
@@ -228,17 +225,6 @@ summary:focus-visible,
 
 .brand-lockup > span:last-child > span {
   color: var(--blue);
-}
-
-.brand-mark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 11px;
-  color: white;
-  background: var(--blue-fill);
-  box-shadow: 0 5px 12px rgb(255 0 102 / 20%);
 }
 
 .primary-nav {
@@ -382,20 +368,7 @@ summary:focus-visible,
   position: relative;
   overflow: hidden;
   padding: 52px 0 0;
-  background:
-    radial-gradient(ellipse at 82% 10%, var(--hero-glow), transparent 30%),
-    linear-gradient(180deg, var(--surface) 0%, var(--page) 100%);
-}
-
-.hero-section::before {
-  position: absolute;
-  top: -150px;
-  right: -120px;
-  width: 430px;
-  height: 430px;
-  border: 1px solid rgb(102 204 255 / 25%);
-  border-radius: 50%;
-  content: "";
+  background: var(--page);
 }
 
 .hero-section > .page-container {
@@ -792,7 +765,7 @@ summary:focus-visible,
   align-items: center;
   justify-content: space-between;
   padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--line);
   color: var(--soft-muted);
   font-size: 10px;
 }
@@ -1102,8 +1075,8 @@ summary:focus-visible,
   gap: 10px;
   margin-top: 15px;
   padding: 11px 0;
-  border-top: 1px solid #f1f5f9;
-  border-bottom: 1px solid #f1f5f9;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .vehicle-card__prices > div {
@@ -1521,7 +1494,7 @@ summary:focus-visible,
   align-items: center;
   gap: 11px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--line);
 }
 
 .decision-card__rank {
@@ -1685,7 +1658,7 @@ summary:focus-visible,
   gap: 7px;
   margin-top: 13px;
   padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--line);
 }
 
 .expert-note svg {
@@ -1734,7 +1707,26 @@ summary:focus-visible,
   gap: 8px 14px;
 }
 
+.table-controls__help {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+}
+
+.empty-differences {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 12px;
+}
+
 .toggle-control {
+  position: relative;
   display: inline-flex;
   min-height: 32px;
   align-items: center;
@@ -1748,13 +1740,15 @@ summary:focus-visible,
 
 .toggle-control input {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  width: 30px;
+  height: 17px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  transform: translateY(-50%);
 }
 
 .toggle-control__visual {
@@ -1762,7 +1756,7 @@ summary:focus-visible,
   width: 30px;
   height: 17px;
   flex: 0 0 auto;
-  border: 1px solid var(--line);
+  border: 1px solid #666666;
   border-radius: 99px;
   background: var(--surface-alt);
   transition: background 120ms ease, border-color 120ms ease;
@@ -1775,7 +1769,7 @@ summary:focus-visible,
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--ink);
   box-shadow: 0 1px 2px rgb(15 23 42 / 20%);
   content: "";
   transition: transform 120ms ease;
@@ -1787,6 +1781,7 @@ summary:focus-visible,
 }
 
 .toggle-control input:checked + .toggle-control__visual::after {
+  background: #000000;
   transform: translateX(13px);
 }
 
@@ -1855,7 +1850,7 @@ summary:focus-visible,
 .spec-table td {
   min-width: 155px;
   padding: 11px 13px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: middle;
 }
@@ -2161,6 +2156,19 @@ summary:focus-visible,
   white-space: nowrap;
 }
 
+.variant-table__taxes {
+  min-width: 180px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: normal !important;
+}
+
+.variant-table__taxes span {
+  display: block;
+  white-space: nowrap;
+}
+
 .variant-table__onroad {
   color: var(--blue) !important;
   font-weight: 750;
@@ -2268,17 +2276,15 @@ summary:focus-visible,
   font-size: 14px;
 }
 
-.brand-lockup--footer .brand-mark {
-  width: 29px;
-  height: 29px;
-  border-radius: 8px;
-}
-
 .site-footer__inner p {
   margin: 0;
 }
 
 .site-footer__note {
+  color: var(--soft-muted);
+}
+
+.site-footer__copyright {
   color: var(--soft-muted);
 }
 
@@ -2380,6 +2386,8 @@ summary:focus-visible,
 
 .visually-hidden {
   position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
   width: 1px !important;
   height: 1px !important;
   padding: 0 !important;
@@ -2510,11 +2518,6 @@ summary:focus-visible,
 
   .brand-lockup {
     font-size: 16px;
-  }
-
-  .brand-mark {
-    width: 32px;
-    height: 32px;
   }
 
   .city-select-wrap {
@@ -2954,6 +2957,11 @@ summary:focus-visible,
   }
 
   .site-footer__privacy-note {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .site-footer__copyright {
     flex-basis: 100%;
     text-align: center;
   }

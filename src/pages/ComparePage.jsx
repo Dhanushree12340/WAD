@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowRight, BadgeCheck, Check, ChevronDown, CircleHelp, Info, Plus, Scale, ShieldCheck, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAutoCompare } from '../context/AutoCompareContext.jsx'
-import { calculateEmi, calculateOnRoadPrice, formatLakh, formatRupees, getComparisonScores, getStandoutReasons } from '../utils/calculations.js'
+import { calculateEmi, calculateOnRoadPrice, calculateTaxBreakdown, formatLakh, formatRupees, getComparisonScores, getStandoutReasons } from '../utils/calculations.js'
 import { VehicleImage } from '../components/VehicleImage.jsx'
 import { recordVehicleActivity } from '../lib/analytics.js'
 
@@ -11,6 +11,12 @@ const SPEC_SECTIONS = [
     title: 'Price & EMI',
     rows: [
       { label: 'Ex-showroom price', key: 'ex_showroom_price', direction: 'lower', format: (value) => formatLakh(value) },
+      { label: 'GST rate (included in ex-showroom)', key: 'gst_rate', taxKey: 'gstRatePercentage', unit: '%' },
+      { label: 'GST amount already included', key: 'gst_amount', taxKey: 'gstIncludedAmount', format: (value) => formatLakh(value) },
+      { label: 'Estimated road tax / RTO', key: 'road_tax', taxKey: 'roadTaxAmount', direction: 'lower', format: (value) => formatLakh(value) },
+      { label: 'RTO rate used', key: 'rto_rate', taxKey: 'rtoRatePercentage', unit: '%' },
+      { label: 'Estimated insurance', key: 'insurance', taxKey: 'insuranceAmount', direction: 'lower', format: (value) => formatLakh(value) },
+      { label: 'Insurance rate used', key: 'insurance_rate', taxKey: 'insuranceRatePercentage', unit: '%' },
       { label: 'Estimated on-road price', key: 'on_road_price', direction: 'lower', format: (value) => formatLakh(value) },
       { label: 'Estimated monthly EMI', key: 'emi', direction: 'lower', format: (value) => formatRupees(value) },
     ],
@@ -67,8 +73,8 @@ function readPath(item, key) {
   return key.split('.').reduce((value, part) => value?.[part], item)
 }
 
-function rowValues(row, variants, cityRate, emiEnabled) {
-  return variants.map((variant) => {
+function rowValues(row, variants, vehicles, cityRate, emiEnabled) {
+  return variants.map((variant, index) => {
     if (!variant) return null
     if (row.key === 'on_road_price') return calculateOnRoadPrice(variant.ex_showroom_price, cityRate)
     if (row.key === 'emi') {
@@ -76,6 +82,7 @@ function rowValues(row, variants, cityRate, emiEnabled) {
       const onRoad = calculateOnRoadPrice(variant.ex_showroom_price, cityRate)
       return onRoad ? calculateEmi(onRoad * 0.8) : null
     }
+    if (row.taxKey) return calculateTaxBreakdown(vehicles[index], variant, cityRate)?.[row.taxKey] ?? null
     return readPath(variant, row.key)
   })
 }
@@ -250,6 +257,15 @@ export function ComparePage() {
     ...section,
     rows: section.rows.filter((row) => !row.carOnly || currentVehicleType !== 'bike'),
   }))
+  const visibleSections = activeSections
+    .map((section) => ({
+      ...section,
+      rows: section.rows.filter((row) => {
+        if (row.key === 'emi' && !emiEnabled) return false
+        return !showDifferences || compareValues(rowValues(row, variants, comparedVehicles, cityRate, emiEnabled))
+      }),
+    }))
+    .filter((section) => section.rows.length)
 
   if (isLoading) {
     return (
@@ -375,7 +391,7 @@ export function ComparePage() {
                 <span className="eyebrow">Details, not guesswork</span>
                 <h2 id="spec-heading">Specification comparison</h2>
               </div>
-              <div className="table-controls">
+              <div className="table-controls" role="group" aria-label="Comparison table options">
                 <label className="toggle-control">
                   <input type="checkbox" checked={showDifferences} onChange={(event) => setShowDifferences(event.target.checked)} />
                   <span className="toggle-control__visual" aria-hidden="true" />
@@ -391,15 +407,14 @@ export function ComparePage() {
                   <span className="toggle-control__visual" aria-hidden="true" />
                   Show EMI
                 </label>
+                <p className="table-controls__help">Differences hides matching rows · Best marks the better numeric value · EMI adds an estimated monthly payment.</p>
               </div>
             </div>
 
-            {activeSections.map((section) => {
-              const rows = section.rows.filter((row) => {
-                if (row.key === 'emi' && !emiEnabled) return false
-                return !showDifferences || compareValues(rowValues(row, variants, cityRate, emiEnabled))
-              })
-              if (!rows.length) return null
+            {visibleSections.length === 0 && (
+              <p className="empty-differences" role="status">No differing rows are available. Turn off “Show differences” to see all specifications.</p>
+            )}
+            {visibleSections.map((section) => {
               return (
                 <details className="spec-group" key={section.title} open>
                   <summary>
@@ -416,8 +431,8 @@ export function ComparePage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {rows.map((row) => {
-                          const values = rowValues(row, variants, cityRate, emiEnabled)
+                        {section.rows.map((row) => {
+                          const values = rowValues(row, variants, comparedVehicles, cityRate, emiEnabled)
                           const winners = winnersFor(row, values)
                           return (
                             <tr key={row.key}>
@@ -439,7 +454,7 @@ export function ComparePage() {
                 </details>
               )
             })}
-            <p className="table-footnote">On-road price is an estimate using the selected city’s sample RTO and insurance rates. EMI assumes 20% down payment, 9.5% annual interest, and a 60-month term.</p>
+            <p className="table-footnote">GST is shown as an estimated amount already included in ex-showroom pricing and is not added again. RTO and insurance use the selected city’s sample percentages, not an official registration quote. EMI assumes 20% down payment, 9.5% annual interest, and a 60-month term.</p>
           </section>
         </>
       )}

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { AlertCircle, CarFront } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { CompareTray } from './components/CompareTray.jsx'
 import { SiteHeader } from './components/SiteHeader.jsx'
 import { AutoCompareContext } from './context/AutoCompareContext.jsx'
@@ -11,6 +11,7 @@ const ComparePage = lazy(() => import('./pages/ComparePage.jsx').then((module) =
 const VehiclePage = lazy(() => import('./pages/VehiclePage.jsx').then((module) => ({ default: module.VehiclePage })))
 const AdminLoginPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminLoginPage })))
 const AdminDashboardPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminDashboardPage })))
+const COPYRIGHT_YEAR = new Date().getFullYear()
 
 function readStoredValue(key, fallback) {
   try {
@@ -33,6 +34,9 @@ function normalizeVehicle(row) {
   const demoVehicle = DEMO_VEHICLES.find((vehicle) => vehicle.slug === row.slug)
   return {
     ...row,
+    length_mm: row.length_mm == null
+      ? demoVehicle?.length_mm ?? null
+      : Number(row.length_mm),
     image_url: demoVehicle?.image_url || row.image_url,
     brand_name: brand?.name || 'Vehicle',
     brand_logo_url: brand?.logo_url || null,
@@ -308,11 +312,11 @@ function App() {
           <footer className="site-footer">
             <div className="page-container site-footer__inner">
               <Link to="/" className="brand-lockup brand-lockup--footer">
-                <span className="brand-mark"><CarFront size={19} aria-hidden="true" /></span>
                 <span>Auto<span>Compare</span></span>
               </Link>
               <p>Clear comparisons for confident decisions.</p>
               <span className="site-footer__note">Prices are estimates, not dealer quotations.</span>
+              <span className="site-footer__copyright">&copy; {COPYRIGHT_YEAR} AutoCompare. All rights reserved.</span>
               <a className="site-footer__note" href="/image-credits.html">Image credits</a>
               <span className="site-footer__privacy-note">Anonymous daily interest only; no individual activity is tracked.</span>
               <Link className="site-footer__admin-link" to="/admin/login">Admin sign in</Link>

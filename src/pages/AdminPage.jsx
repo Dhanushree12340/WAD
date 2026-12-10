@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, BarChart3, Bike, CarFront, Eye, EyeOff, LockKeyhole, LogOut, Search, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, BarChart3, Bike, Eye, EyeOff, LockKeyhole, LogOut, Search, ShieldCheck } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { ThemeToggle } from '../components/ThemeToggle.jsx'
 import { useAdminAuth } from '../context/useAdminAuth.js'
@@ -10,7 +10,6 @@ const EMPTY_ROWS = Object.freeze([])
 function AdminBrand() {
   return (
     <Link to="/" className="brand-lockup admin-brand" aria-label="AutoCompare customer site">
-      <span className="brand-mark"><CarFront size={20} aria-hidden="true" /></span>
       <span>Auto<span>Compare</span></span>
     </Link>
   )

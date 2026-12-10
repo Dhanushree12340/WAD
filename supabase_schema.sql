@@ -14,6 +14,7 @@ create table if not exists public.vehicles (
   slug text not null unique,
   vehicle_type text not null check (vehicle_type in ('car', 'bike')),
   body_type text not null,
+  length_mm integer check (length_mm > 0),
   image_url text,
   gallery_image_urls text[] not null default '{}'::text[],
   expert_verdict text,
@@ -22,6 +23,9 @@ create table if not exists public.vehicles (
 
 alter table public.vehicles
   add column if not exists gallery_image_urls text[] not null default '{}'::text[];
+
+alter table public.vehicles
+  add column if not exists length_mm integer check (length_mm > 0);
 
 create table if not exists public.variants (
   id uuid primary key default gen_random_uuid(),
@@ -306,28 +310,29 @@ values
 on conflict (name) do update
 set vehicle_type = excluded.vehicle_type;
 
-insert into public.vehicles (brand_id, name, slug, vehicle_type, body_type, image_url, expert_verdict, is_popular)
-select b.id, seed.name, seed.slug, seed.vehicle_type, seed.body_type, seed.image_url, seed.expert_verdict, true
+insert into public.vehicles (brand_id, name, slug, vehicle_type, body_type, length_mm, image_url, expert_verdict, is_popular)
+select b.id, seed.name, seed.slug, seed.vehicle_type, seed.body_type, seed.length_mm, seed.image_url, seed.expert_verdict, true
 from (
   values
-    ('Toyota', 'Land Cruiser 300', 'toyota-land-cruiser-300', 'car', 'Full-size SUV', '/images/toyota-land-cruiser-300-black.jpg', 'A premium full-size 4WD SUV built for long-distance comfort and demanding terrain.'),
-    ('Tata', 'Nexon', 'tata-nexon', 'car', 'SUV', '/images/tata-nexon-2023.jpg', 'A practical compact SUV with a strong safety focus and a wide choice of powertrains.'),
-    ('Hyundai', 'Creta', 'hyundai-creta', 'car', 'SUV', '/images/hyundai-creta-nline.jpg', 'A comfortable family SUV with a feature-rich cabin and a broad engine and transmission range.'),
-    ('Maruti Suzuki', 'Brezza', 'maruti-brezza', 'car', 'SUV', '/images/maruti-brezza-2022.png', 'A city-friendly SUV with an efficient petrol engine, easy ownership, and an available CNG option.'),
-    ('Mahindra', 'XUV 3XO', 'mahindra-xuv-3xo', 'car', 'SUV', '/images/mahindra-xuv-3xo-2025.jpg', 'A punchy compact SUV with strong turbo engines and a generous equipment list in higher trims.'),
-    ('Kia', 'Seltos', 'kia-seltos', 'car', 'SUV', '/images/kia-seltos.jpg', 'A well-equipped compact SUV with a polished cabin and several engine and gearbox combinations.'),
-    ('Honda', 'Elevate', 'honda-elevate', 'car', 'SUV', '/images/honda-elevate-2023.jpg', 'A spacious, straightforward family SUV with a naturally aspirated petrol engine and useful cabin space.'),
-    ('Royal Enfield', 'Classic 350', 'royal-enfield-classic-350', 'bike', 'Cruiser', '/images/royal-enfield-classic-350.jpg', 'A relaxed retro roadster suited to unhurried rides, with an easy-going single-cylinder character.'),
-    ('Yamaha', 'R15 V4', 'yamaha-r15-v4', 'bike', 'Sports', '/images/yamaha-r15.jpg', 'A fully faired sport bike focused on sharp handling, high-rev performance, and track-inspired styling.'),
-    ('TVS', 'Apache RTR 160 4V', 'tvs-apache-rtr-160-4v', 'bike', 'Sports', '/images/tvs-apache-rtr-160-4v.jpg', 'A versatile street bike balancing everyday comfort with engaging performance and useful ride modes.'),
-    ('Bajaj', 'Pulsar NS200', 'bajaj-pulsar-ns200', 'bike', 'Sports', '/images/bajaj-pulsar-ns200.jpg', 'A muscular naked street bike for riders who want strong mid-range performance and a planted chassis.')
-) as seed(brand_name, name, slug, vehicle_type, body_type, image_url, expert_verdict)
+    ('Toyota', 'Land Cruiser 300', 'toyota-land-cruiser-300', 'car', 'Full-size SUV', 4985, '/images/toyota-land-cruiser-300-black.jpg', 'A premium full-size 4WD SUV built for long-distance comfort and demanding terrain.'),
+    ('Tata', 'Nexon', 'tata-nexon', 'car', 'SUV', 3995, '/images/tata-nexon-2023.jpg', 'A practical compact SUV with a strong safety focus and a wide choice of powertrains.'),
+    ('Hyundai', 'Creta', 'hyundai-creta', 'car', 'SUV', 4330, '/images/hyundai-creta-nline.jpg', 'A comfortable family SUV with a feature-rich cabin and a broad engine and transmission range.'),
+    ('Maruti Suzuki', 'Brezza', 'maruti-brezza', 'car', 'SUV', 3995, '/images/maruti-brezza-2022.png', 'A city-friendly SUV with an efficient petrol engine, easy ownership, and an available CNG option.'),
+    ('Mahindra', 'XUV 3XO', 'mahindra-xuv-3xo', 'car', 'SUV', 3990, '/images/mahindra-xuv-3xo-2025.jpg', 'A punchy compact SUV with strong turbo engines and a generous equipment list in higher trims.'),
+    ('Kia', 'Seltos', 'kia-seltos', 'car', 'SUV', 4365, '/images/kia-seltos.jpg', 'A well-equipped compact SUV with a polished cabin and several engine and gearbox combinations.'),
+    ('Honda', 'Elevate', 'honda-elevate', 'car', 'SUV', 4312, '/images/honda-elevate-2023.jpg', 'A spacious, straightforward family SUV with a naturally aspirated petrol engine and useful cabin space.'),
+    ('Royal Enfield', 'Classic 350', 'royal-enfield-classic-350', 'bike', 'Cruiser', null, '/images/royal-enfield-classic-350.jpg', 'A relaxed retro roadster suited to unhurried rides, with an easy-going single-cylinder character.'),
+    ('Yamaha', 'R15 V4', 'yamaha-r15-v4', 'bike', 'Sports', null, '/images/yamaha-r15.jpg', 'A fully faired sport bike focused on sharp handling, high-rev performance, and track-inspired styling.'),
+    ('TVS', 'Apache RTR 160 4V', 'tvs-apache-rtr-160-4v', 'bike', 'Sports', null, '/images/tvs-apache-rtr-160-4v.jpg', 'A versatile street bike balancing everyday comfort with engaging performance and useful ride modes.'),
+    ('Bajaj', 'Pulsar NS200', 'bajaj-pulsar-ns200', 'bike', 'Sports', null, '/images/bajaj-pulsar-ns200.jpg', 'A muscular naked street bike for riders who want strong mid-range performance and a planted chassis.')
+) as seed(brand_name, name, slug, vehicle_type, body_type, length_mm, image_url, expert_verdict)
 join public.brands b on b.name = seed.brand_name
 on conflict (slug) do update set
   brand_id = excluded.brand_id,
   name = excluded.name,
   vehicle_type = excluded.vehicle_type,
   body_type = excluded.body_type,
+  length_mm = excluded.length_mm,
   image_url = excluded.image_url,
   expert_verdict = excluded.expert_verdict,
   is_popular = excluded.is_popular;

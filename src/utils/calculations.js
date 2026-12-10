@@ -7,6 +7,52 @@ export function calculateOnRoadPrice(exShowroomPrice, cityRate) {
   return Math.round(price * (1 + (rto + insurance) / 100))
 }
 
+export function getGstRatePercentage(vehicle, variant) {
+  if (!vehicle || !variant) return null
+  if (variant.fuel_type === 'Electric') return 5
+
+  const engineCc = Number(variant.engine_cc)
+  if (!Number.isFinite(engineCc)) return null
+
+  if (vehicle.vehicle_type === 'bike') return engineCc <= 350 ? 18 : 40
+  if (vehicle.vehicle_type !== 'car') return null
+
+  const lengthMm = Number(vehicle.length_mm)
+  if (!Number.isFinite(lengthMm)) return null
+
+  const smallCarEngineLimit = variant.fuel_type === 'Diesel'
+    ? 1500
+    : ['Petrol', 'CNG'].includes(variant.fuel_type) ? 1200 : null
+  if (smallCarEngineLimit === null) return null
+
+  return engineCc <= smallCarEngineLimit && lengthMm <= 4000 ? 18 : 40
+}
+
+export function calculateTaxBreakdown(vehicle, variant, cityRate) {
+  const exShowroomPrice = Number(variant?.ex_showroom_price)
+  if (!Number.isFinite(exShowroomPrice) || exShowroomPrice <= 0) return null
+
+  const gstRatePercentage = getGstRatePercentage(vehicle, variant)
+  const rtoRatePercentage = Number(cityRate?.rto_percentage)
+  const insuranceRatePercentage = Number(cityRate?.insurance_percentage)
+
+  return {
+    gstRatePercentage,
+    gstIncludedAmount: gstRatePercentage === null
+      ? null
+      : Math.round(exShowroomPrice * gstRatePercentage / (100 + gstRatePercentage)),
+    rtoRatePercentage: Number.isFinite(rtoRatePercentage) ? rtoRatePercentage : null,
+    roadTaxAmount: Number.isFinite(rtoRatePercentage)
+      ? Math.round(exShowroomPrice * rtoRatePercentage / 100)
+      : null,
+    insuranceRatePercentage: Number.isFinite(insuranceRatePercentage) ? insuranceRatePercentage : null,
+    insuranceAmount: Number.isFinite(insuranceRatePercentage)
+      ? Math.round(exShowroomPrice * insuranceRatePercentage / 100)
+      : null,
+    onRoadPrice: calculateOnRoadPrice(exShowroomPrice, cityRate),
+  }
+}
+
 export function calculateEmi(principal, annualRate = 9.5, months = 60) {
   if (!Number.isFinite(principal) || principal <= 0 || months <= 0) return 0
   const monthlyRate = annualRate / 12 / 100
